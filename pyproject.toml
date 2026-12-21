@@ -1,24 +1,29 @@
 [tool.uv.workspace]
-members = ["cubecore", "apps/api"]
+members = ["packages/cubecore", "apps/api"]
 
 [tool.ruff]
 line-length = 100
+target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
 
+[tool.ruff.lint.isort]
+known-first-party = ["cubecore", "api"]
+
 [tool.pytest.ini_options]
-testpaths = ["cubecore/tests"]
+testpaths = ["packages/cubecore/tests", "apps/api/tests"]
 
 [tool.pyright]
-include = ["cubecore", "apps"]
-exclude = ["**/.venv"]
+include = ["packages/cubecore", "apps"]
+exclude = ["**/.venv", "**/node_modules", "**/.next"]
 venvPath = "."
 venv = ".venv"
 typeCheckingMode = "strict"
 
 [dependency-groups]
 dev = [
+    "httpx2",
     "pyright>=1.1.414",
     "pytest>=9.1.1",
     "ruff>=0.17.1",

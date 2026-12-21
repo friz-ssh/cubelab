@@ -1,9 +1,9 @@
 import random
 
 import pytest
-from cubecore.moves import MOVES
 
 from cubecore import SOLVED, Cube, InvalidCubeError, validate
+from cubecore.moves import MOVES
 
 FACE_MOVES = [f"{b}{s}" for b in "URFDLB" for s in ("", "'", "2")]
 

@@ -1,7 +1,28 @@
-.venv/
+# Python
 __pycache__/
+*.py[cod]
+.venv/
 .pytest_cache/
 .ruff_cache/
+.pyright/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# Node / Next.js
 node_modules/
 .next/
+out/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# OS / editors
 .DS_Store
+Thumbs.db
+.idea/
+.vscode/

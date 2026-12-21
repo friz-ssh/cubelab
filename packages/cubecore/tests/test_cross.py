@@ -1,10 +1,10 @@
 import random
 
 import pytest
-from cubecore.cross import FACE_MOVES, cross_state, distance_table
-from cubecore.facelets import INDEX, NORMAL
 
 from cubecore import Cube, solve_cross
+from cubecore.cross import FACE_MOVES, cross_state, distance_table
+from cubecore.facelets import INDEX, NORMAL
 
 
 def _cross_solved(cube: Cube) -> bool:
