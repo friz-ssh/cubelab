@@ -1,12 +1,12 @@
 [project]
 name = "cubecore"
 version = "0.1.0"
-description = "Add your description here"
+description = "Rubik's Cube state, move tables, validation, and solvers."
 readme = "README.md"
+requires-python = ">=3.12"
 authors = [
     { name = "friz-ssh", email = "frizssh@gmail.com" }
 ]
-requires-python = ">=3.14"
 dependencies = []
 
 [build-system]

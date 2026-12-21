@@ -1,7 +1,7 @@
 import pytest
-from cubecore.moves import BASE_MOVES, MOVES
 
 from cubecore import SOLVED, Cube, invert, parse
+from cubecore.moves import BASE_MOVES, MOVES
 
 # A fixed, non-trivial state so tests cannot pass just because the cube is solved.
 SCRAMBLE = "R U F' D2 L B' M x' r2 E S2 U' R2 f"
