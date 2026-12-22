@@ -3,6 +3,7 @@ from .cube import Cube
 from .facelets import SOLVED
 from .moves import invert, parse
 from .render import net
+from .scramble import scramble
 from .validation import InvalidCubeError, validate
 
 __all__ = [
@@ -12,6 +13,7 @@ __all__ = [
     "invert",
     "net",
     "parse",
+    "scramble",
     "solve_cross",
     "validate",
 ]
