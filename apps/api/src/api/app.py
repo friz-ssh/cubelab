@@ -6,7 +6,15 @@ from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from cubecore import Cube, InvalidCubeError, parse, scramble, solve_cross, validate
+from cubecore import (
+    Cube,
+    InvalidCubeError,
+    parse,
+    scramble,
+    solve_cross,
+    solve_f2l,
+    validate,
+)
 
 from .schemas import (
     ApplyRequest,
@@ -74,19 +82,28 @@ def create_app() -> FastAPI:
     def solve(payload: SolveRequest) -> SolveResponse:
         cube = Cube.from_string(payload.stickers)
         try:
-            moves = solve_cross(cube)
+            cross_moves = solve_cross(cube)
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
-        final, frames = _apply_moves(cube, moves)
-        stage = StageSolution(
+        after_cross, cross_frames = _apply_moves(cube, cross_moves)
+        cross_stage = StageSolution(
             name="cross",
-            moves=moves,
-            frames=frames,
+            moves=cross_moves,
+            frames=cross_frames,
+            final_stickers=after_cross.stickers,
+        )
+
+        f2l_moves = solve_f2l(after_cross)
+        final, f2l_frames = _apply_moves(after_cross, f2l_moves)
+        f2l_stage = StageSolution(
+            name="f2l",
+            moves=f2l_moves,
+            frames=f2l_frames,
             final_stickers=final.stickers,
         )
         return SolveResponse(
             method=payload.method,
-            stages=[stage],
+            stages=[cross_stage, f2l_stage],
             final_stickers=final.stickers,
             solved=final.is_solved(),
         )

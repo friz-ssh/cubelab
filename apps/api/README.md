@@ -24,7 +24,7 @@ call the API during development.
 | GET    | `/health`   | Liveness and version                             |
 | POST   | `/validate` | Check that 54 stickers form a legal cube state   |
 | POST   | `/apply`    | Apply an algorithm and return per-move frames    |
-| POST   | `/solve`    | Solve the cross stage (CFOP) and return frames   |
+| POST   | `/solve`    | Solve the cross and F2L stages and return frames  |
 | GET    | `/scramble` | Generate a random scramble and its cube state    |
 
 ### `POST /validate`
@@ -50,7 +50,7 @@ Returns normalized `moves`, `frames` (the state after each move), and `final_sti
 { "stickers": "UUU...", "method": "cfop" }
 ```
 
-Only the cross stage is implemented today, so the response has a single stage:
+Returns one stage per CFOP stage implemented today: `cross`, then `f2l`.
 
 ```json
 {
@@ -61,6 +61,12 @@ Only the cross stage is implemented today, so the response has a single stage:
       "moves": ["R'", "U"],
       "frames": ["UUU...", "UUU..."],
       "final_stickers": "UUU..."
+    },
+    {
+      "name": "f2l",
+      "moves": ["U", "R", "U'", "R'"],
+      "frames": ["UUU...", "UUU...", "UUU...", "UUU..."],
+      "final_stickers": "UUU..."
     }
   ],
   "final_stickers": "UUU...",
@@ -68,8 +74,9 @@ Only the cross stage is implemented today, so the response has a single stage:
 }
 ```
 
-`frames[i]` is the state after `moves[i]`. Additional stages (F2L, OLL, PLL) will be appended to
-`stages` without changing the response shape.
+`frames[i]` is the state after `moves[i]`. Each F2L algorithm preserves the cross and previously
+solved slots. `solved` is true only when the entire cube is solved; OLL and PLL stages will be
+appended to `stages` without changing the response shape.
 
 ### `GET /scramble?length=20`
 
