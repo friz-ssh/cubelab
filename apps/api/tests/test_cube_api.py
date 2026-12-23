@@ -94,10 +94,49 @@ def test_solve_solved_cube_needs_no_moves() -> None:
     assert response.status_code == 200
     body = response.json()
     assert body["method"] == "cfop"
-    assert body["stages"][0]["name"] == "cross"
-    assert body["stages"][0]["moves"] == []
-    assert body["stages"][0]["frames"] == []
+    assert [stage["name"] for stage in body["stages"]] == ["cross", "f2l"]
+    for stage in body["stages"]:
+        assert stage["moves"] == []
+        assert stage["frames"] == []
+        assert stage["final_stickers"] == SOLVED
     assert body["solved"] is True
+
+
+def _f2l_slot_solved(cube: Cube, face_a: str, face_b: str) -> bool:
+    down = NORMAL["D"]
+    side_a = NORMAL[face_a]
+    side_b = NORMAL[face_b]
+    corner_pos = (
+        down[0] + side_a[0] + side_b[0],
+        down[1] + side_a[1] + side_b[1],
+        down[2] + side_a[2] + side_b[2],
+    )
+    for face in ("D", face_a, face_b):
+        if cube.stickers[INDEX[(corner_pos, NORMAL[face])]] != face:
+            return False
+    edge_pos = (
+        side_a[0] + side_b[0],
+        side_a[1] + side_b[1],
+        side_a[2] + side_b[2],
+    )
+    return all(cube.stickers[INDEX[(edge_pos, NORMAL[face])]] == face for face in (face_a, face_b))
+
+
+def test_solve_returns_f2l_stage_with_frames() -> None:
+    scrambled = Cube().apply("R U F' D2 L R2 B")
+    response = _client().post("/solve", json={"stickers": scrambled.stickers})
+    assert response.status_code == 200
+    body = response.json()
+    assert [stage["name"] for stage in body["stages"]] == ["cross", "f2l"]
+    for stage in body["stages"]:
+        assert len(stage["frames"]) == len(stage["moves"])
+        if stage["frames"]:
+            assert stage["frames"][-1] == stage["final_stickers"]
+    assert body["final_stickers"] == body["stages"][-1]["final_stickers"]
+    final = Cube.from_string(body["final_stickers"])
+    assert _cross_solved(final)
+    for face_a, face_b in (("F", "R"), ("F", "L"), ("B", "R"), ("B", "L")):
+        assert _f2l_slot_solved(final, face_a, face_b)
 
 
 def test_solve_returns_cross_solution_with_frames() -> None:
