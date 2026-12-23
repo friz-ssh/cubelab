@@ -11,6 +11,7 @@ macro sequences (U turns, ``R U^k R'``, and ``F' U^k F``), so every algorithm
 preserves both the D cross and all other F2L slots.
 """
 
+from collections import deque
 from dataclasses import dataclass
 from typing import Literal
 
@@ -317,6 +318,13 @@ def _build_algorithms() -> dict[F2LSlot, dict[F2LCase, tuple[str, ...]]]:
 # ALGORITHMS[slot][case] -> normalized move tokens for that slot.
 ALGORITHMS: dict[F2LSlot, dict[F2LCase, tuple[str, ...]]] = _build_algorithms()
 
+# Safe extraction macro: moves only the chosen slot plus the U layer to U,
+# leaving the cross and every other slot untouched. Conjugated per slot.
+_EXTRACTION_BASE = ("R", "U", "R'")
+_EXTRACTION: dict[F2LSlot, tuple[str, ...]] = {
+    slot: _rotate_tokens(_EXTRACTION_BASE, _SLOT_ROTATION[slot]) for slot in F2L_SLOTS
+}
+
 
 def _slot_faces(slot: F2LSlot) -> tuple[str, str]:
     try:
@@ -462,11 +470,110 @@ def recognize_case(cube: Cube, slot: F2LSlot = "FR") -> F2LCase:
     return case
 
 
-# Re-export a couple of helpers for tests and future solvers.
+def _require_cross_solved(cube: Cube) -> None:
+    _check_centers(cube)
+    for face in "FRBL":
+        down = NORMAL["D"]
+        side = NORMAL[face]
+        pos = _pos_of(("D", face))
+        if cube.stickers[INDEX[(pos, down)]] != "D":
+            raise ValueError("F2L solver requires the D cross to be solved")
+        if cube.stickers[INDEX[(pos, side)]] != face:
+            raise ValueError("F2L solver requires the D cross to be solved")
+
+
+def _piece_positions(cube: Cube, slot: F2LSlot) -> tuple[Vec, Vec]:
+    a_face, b_face = _slot_faces(slot)
+    corner_pos, _ = _locate_piece(cube, ("D", a_face, b_face), _CORNER_POSITIONS)
+    edge_pos, _ = _locate_piece(cube, (a_face, b_face), _EDGE_POSITIONS)
+    return corner_pos, edge_pos
+
+
+def _in_reachable_positions(cube: Cube, slot: F2LSlot) -> bool:
+    a_face, b_face = _slot_faces(slot)
+    corner_pos, edge_pos = _piece_positions(cube, slot)
+    corner_ok = corner_pos in _U_CORNERS or corner_pos == _pos_of(("D", a_face, b_face))
+    edge_ok = edge_pos in _U_EDGES or edge_pos == _pos_of((a_face, b_face))
+    return corner_ok and edge_ok
+
+
+def _wrong_slots_containing(cube: Cube, slot: F2LSlot) -> list[F2LSlot]:
+    corner_pos, edge_pos = _piece_positions(cube, slot)
+    result: list[F2LSlot] = []
+    for other in F2L_SLOTS:
+        if other == slot:
+            continue
+        a_face, b_face = _slot_faces(other)
+        if corner_pos == _pos_of(("D", a_face, b_face)) or edge_pos == _pos_of((a_face, b_face)):
+            result.append(other)
+    return result
+
+
+def _extract_to_reachable(cube: Cube, slot: F2LSlot) -> tuple[Cube, list[str]]:
+    if _in_reachable_positions(cube, slot):
+        return cube, []
+    queue: deque[tuple[Cube, tuple[str, ...]]] = deque([(cube, ())])
+    seen = {cube.stickers}
+    while queue:
+        current, prefix = queue.popleft()
+        for source_slot in _wrong_slots_containing(current, slot):
+            macro = _EXTRACTION[source_slot]
+            candidate = current.apply(" ".join(macro))
+            moves = prefix + macro
+            if _in_reachable_positions(candidate, slot):
+                return candidate, list(moves)
+            if candidate.stickers not in seen:
+                seen.add(candidate.stickers)
+                queue.append((candidate, moves))
+    raise RuntimeError(f"Could not extract the {slot} pieces into the U layer")
+
+
+def _solve_pair(cube: Cube, slot: F2LSlot) -> list[str]:
+    extracted, extraction_moves = _extract_to_reachable(cube, slot)
+    case, setup = _recognize_with_setup(extracted, slot)
+    algorithm = ALGORITHMS[slot].get(case)
+    if algorithm is None:
+        raise RuntimeError(f"No algorithm for {slot} case {case.name}")
+    return [*extraction_moves, *setup, *algorithm]
+
+
+def solve_f2l_pair(cube: Cube, slot: F2LSlot = "FR") -> list[str]:
+    """Return moves that solve one F2L pair while keeping the D cross solved.
+
+    The target corner and edge may be anywhere in the U layer, in their own
+    slot, or stuck in other side slots (they are extracted safely first).
+    Other F2L slots are preserved as well.
+    """
+    validate(cube.stickers)
+    _require_cross_solved(cube)
+    _slot_faces(slot)
+    return _solve_pair(cube, slot)
+
+
+def solve_f2l(cube: Cube) -> list[str]:
+    """Return moves that solve all four F2L pairs, assuming the D cross is solved.
+
+    OLL and PLL are not included; the returned moves end with the cross and
+    every F2L slot solved.
+    """
+    validate(cube.stickers)
+    _require_cross_solved(cube)
+    solution: list[str] = []
+    current = cube
+    for slot in F2L_SLOTS:
+        moves = _solve_pair(current, slot)
+        if moves:
+            current = current.apply(" ".join(moves))
+            solution.extend(moves)
+    return solution
+
+
 __all__ = [
     "ALGORITHMS",
     "F2L_SLOTS",
     "F2LCase",
     "F2LSlot",
     "recognize_case",
+    "solve_f2l",
+    "solve_f2l_pair",
 ]
