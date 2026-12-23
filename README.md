@@ -6,8 +6,8 @@ Rubik's Cube engine and interactive workbench. The engine is pure Python; the up
 interface will let you edit a cube state, solve it, and watch the solution play back move by move.
 A camera scanner for sticker colors is planned after the web workbench.
 
-> Status: early development. The cube engine, validation, and optimal cross solver are working and
-> tested; the API and web UI are next.
+> Status: early development. The cube engine (cross + F2L), validation, and the FastAPI endpoints
+> are working and tested; OLL/PLL and the web UI are next.
 
 ## Repository layout
 
@@ -16,7 +16,7 @@ cubelab/
 ├─ packages/
 │  └─ cubecore/        Python engine (state, moves, validation, solvers)
 ├─ apps/
-│  └─ api/             FastAPI service (skeleton; solver endpoints planned)
+│  └─ api/             FastAPI service (/health, /validate, /apply, /solve, /scramble)
 ├─ .github/workflows/  CI (ruff, pyright, pytest)
 ├─ AGENTS.md           Working agreement for AI agents and contributors
 └─ pyproject.toml      uv workspace, lint, type-check, and test config
@@ -78,7 +78,8 @@ Everything above must pass before a change is merged; CI runs the same checks.
 | --------------------------------------- | ------- |
 | Full 3x3 state validation               | Done    |
 | Optimal D-layer cross (face turns)      | Done    |
-| CFOP: F2L, OLL, PLL with case lookup    | Next    |
+| CFOP: F2L (41 cases + solved, per slot) | Done    |
+| CFOP: OLL and PLL with case lookup      | Next    |
 | Roux (after CFOP)                       | Planned |
 | Web workbench (editor, 3D playback)     | Planned |
 | Camera color detection                  | Planned |
@@ -92,6 +93,9 @@ a second method.
 - `Cube` is immutable; `apply("R U R' U'")` returns a new state.
 - The cross solver runs BFS from the solved cross over all 190,080 cross states and returns an
   optimal face-turn solution (at most 8 moves).
+- The F2L solver recognizes the 41 cases plus the solved state in each slot, uses a per-slot
+  algorithm database, and extracts pieces from other slots with safe macros. Every algorithm
+  preserves the cross and all other F2L slots.
 - `validate` detects wrong color counts, twisted corners, flipped edges, mirrored pieces, duplicate
   pieces, and parity errors.
 
