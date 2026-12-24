@@ -110,9 +110,7 @@ export function Workbench() {
       setTimeline(buildTimeline(response, timelineIdRef.current));
       setStep(0);
       setNotice(
-        response.solved
-          ? "Cube fully solved."
-          : "Cross + F2L solved. OLL/PLL stages are not implemented yet.",
+        response.solved ? "Cube fully solved." : "Solution loaded.",
       );
     } catch (caught) {
       setError(errorMessage(caught));
@@ -163,9 +161,9 @@ export function Workbench() {
           <p className={styles.eyebrow}>CubeLab</p>
           <h1 className={styles.title}>Web workbench</h1>
           <p className={styles.subtitle}>
-            Edit 54 stickers, scramble, solve Cross + F2L, and step through the
-            frames returned by the Python API. Cube logic stays in{" "}
-            <code>packages/cubecore</code>.
+            Edit 54 stickers, scramble, solve the full CFOP pipeline (Cross,
+            F2L, OLL, PLL), and step through the frames returned by the Python
+            API. Cube logic stays in <code>packages/cubecore</code>.
           </p>
         </div>
         <code className={styles.apiBadge} title="Configured API URL">
@@ -262,9 +260,7 @@ export function Workbench() {
               <div>
                 <h2 className={styles.panelTitle}>Current solution</h2>
                 <p className={styles.hint}>
-                  {timeline.solved
-                    ? "Cube fully solved."
-                    : "Cross + F2L solved (OLL/PLL pending)."}
+                  {timeline.solved ? "Cube fully solved." : "Solution loaded."}
                 </p>
               </div>
               <div className={styles.stageList}>

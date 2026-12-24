@@ -30,12 +30,12 @@ set it at build time for production builds.
 
 - 3D cube preview with drag rotation.
 - 54-sticker facelet editor with a six-color palette.
-- Random scramble, validate, reset, and CFOP solve actions.
+- Random scramble, validate, reset, and full CFOP solve (Cross, F2L, OLL, PLL) actions.
 - Step player with play/pause, scrubbing, and per-stage labels for every returned frame.
 - Clear errors for unreachable API requests and invalid cube states.
 
-`Solve` currently returns `cross` and `f2l` stages. OLL and PLL are not implemented yet, so a
-non-solved scramble ends with Cross + F2L complete and the yellow layer still unfinished.
+`Solve` returns `cross`, `f2l`, `oll`, and `pll` stages, ending with the cube fully solved for any
+legal scramble.
 
 ## Checks
 

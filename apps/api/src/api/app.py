@@ -1,6 +1,6 @@
 """FastAPI application for CubeLab."""
 
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -13,6 +13,8 @@ from cubecore import (
     scramble,
     solve_cross,
     solve_f2l,
+    solve_oll,
+    solve_pll,
     validate,
 )
 
@@ -39,6 +41,20 @@ def _apply_moves(cube: Cube, moves: Iterable[str]) -> tuple[Cube, list[str]]:
         cube = cube.apply_move(move)
         frames.append(cube.stickers)
     return cube, frames
+
+
+def _run_stage(
+    cube: Cube, name: str, solver: Callable[[Cube], list[str]]
+) -> tuple[StageSolution, Cube]:
+    moves = solver(cube)
+    final, frames = _apply_moves(cube, moves)
+    stage = StageSolution(
+        name=name,
+        moves=moves,
+        frames=frames,
+        final_stickers=final.stickers,
+    )
+    return stage, final
 
 
 def create_app() -> FastAPI:
@@ -82,28 +98,15 @@ def create_app() -> FastAPI:
     def solve(payload: SolveRequest) -> SolveResponse:
         cube = Cube.from_string(payload.stickers)
         try:
-            cross_moves = solve_cross(cube)
+            cross_stage, after_cross = _run_stage(cube, "cross", solve_cross)
+            f2l_stage, after_f2l = _run_stage(after_cross, "f2l", solve_f2l)
+            oll_stage, after_oll = _run_stage(after_f2l, "oll", solve_oll)
+            pll_stage, final = _run_stage(after_oll, "pll", solve_pll)
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
-        after_cross, cross_frames = _apply_moves(cube, cross_moves)
-        cross_stage = StageSolution(
-            name="cross",
-            moves=cross_moves,
-            frames=cross_frames,
-            final_stickers=after_cross.stickers,
-        )
-
-        f2l_moves = solve_f2l(after_cross)
-        final, f2l_frames = _apply_moves(after_cross, f2l_moves)
-        f2l_stage = StageSolution(
-            name="f2l",
-            moves=f2l_moves,
-            frames=f2l_frames,
-            final_stickers=final.stickers,
-        )
         return SolveResponse(
             method=payload.method,
-            stages=[cross_stage, f2l_stage],
+            stages=[cross_stage, f2l_stage, oll_stage, pll_stage],
             final_stickers=final.stickers,
             solved=final.is_solved(),
         )
