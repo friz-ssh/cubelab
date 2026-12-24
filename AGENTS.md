@@ -6,7 +6,7 @@ Working agreement for AI agents and contributors in this repository.
 
 CubeLab is a Rubik's Cube engine and workbench. Python (`packages/cubecore`) is the only source of
 truth for cube state, move tables, validation, and solvers. `apps/api` is the FastAPI service;
-`apps/web` (Next.js) will be added later.
+`apps/web` is the Next.js workbench that renders API responses.
 
 ## Layout
 
@@ -18,6 +18,10 @@ truth for cube state, move tables, validation, and solvers. `apps/api` is the Fa
   - `cross.py` — optimal D-cross solver
   - `render.py` — terminal net renderer
 - `apps/api/src/api/` — FastAPI app (`app.py`, entrypoint `api.__main__:main`)
+- `apps/web/src/` — Next.js workbench
+  - `app/` — App Router layout, global theme, and workbench page
+  - `components/` — sticker editor, 3D cube preview, step player, page orchestration
+  - `lib/` — typed API client and display-only color/label metadata
 - Tests live in `<package>/tests/`.
 
 ## Commands
@@ -32,6 +36,16 @@ uv run ruff format --check .
 uv run pyright
 uv run python -m cubecore "R U R' U'"
 uv run api
+```
+
+Web checks and development (run inside `apps/web`):
+
+```bash
+npm install
+npm run dev
+npm run lint
+npm run typecheck
+npm run build
 ```
 
 ## Conventions
@@ -52,12 +66,15 @@ uv run api
 ## Definition of done
 
 `uv run ruff check .`, `uv run ruff format --check .`, `uv run pyright`, and `uv run pytest -q` all
-pass, and docs reflect the change.
+pass. When `apps/web` changes, `npm run lint`, `npm run typecheck`, and `npm run build` also pass in
+`apps/web`. Docs reflect the change.
 
 ## Roadmap priorities
 
 1. FastAPI endpoints (`/validate`, `/apply`, `/solve`, `/scramble`).
 2. Next.js workbench: sticker editor, scramble input, 3D cube playback, shareable state links.
-3. Advanced CFOP (F2L, OLL, PLL with case recognition). CFOP is the primary method.
+   (MVP editor, random scramble, 3D preview, and step player are in place; custom scramble input
+   and shareable state links remain.)
+3. Advanced CFOP (OLL, PLL with case recognition; F2L core is done). CFOP is the primary method.
 4. Roux as a second method.
 5. Camera color detection (guided capture, classification, manual correction, validation).
