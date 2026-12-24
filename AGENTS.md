@@ -16,6 +16,8 @@ truth for cube state, move tables, validation, and solvers. `apps/api` is the Fa
   - `cube.py` — immutable `Cube`
   - `validation.py` — reachability checks (`InvalidCubeError`)
   - `cross.py` — optimal D-cross solver
+  - `f2l.py` — F2L case recognition and solver
+  - `oll.py`, `pll.py` — last-layer orientation/permutation cases and solvers
   - `render.py` — terminal net renderer
 - `apps/api/src/api/` — FastAPI app (`app.py`, entrypoint `api.__main__:main`)
 - `apps/web/src/` — Next.js workbench
@@ -75,6 +77,6 @@ pass. When `apps/web` changes, `npm run lint`, `npm run typecheck`, and `npm run
 2. Next.js workbench: sticker editor, scramble input, 3D cube playback, shareable state links.
    (MVP editor, random scramble, 3D preview, and step player are in place; custom scramble input
    and shareable state links remain.)
-3. Advanced CFOP (OLL, PLL with case recognition; F2L core is done). CFOP is the primary method.
+3. Advanced CFOP (cross, F2L, OLL, PLL with case recognition — done). CFOP is the primary method.
 4. Roux as a second method.
 5. Camera color detection (guided capture, classification, manual correction, validation).

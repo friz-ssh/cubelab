@@ -24,7 +24,7 @@ call the API during development.
 | GET    | `/health`   | Liveness and version                             |
 | POST   | `/validate` | Check that 54 stickers form a legal cube state   |
 | POST   | `/apply`    | Apply an algorithm and return per-move frames    |
-| POST   | `/solve`    | Solve the cross and F2L stages and return frames  |
+| POST   | `/solve`    | Solve all CFOP stages and return per-move frames   |
 | GET    | `/scramble` | Generate a random scramble and its cube state    |
 
 ### `POST /validate`
@@ -50,7 +50,7 @@ Returns normalized `moves`, `frames` (the state after each move), and `final_sti
 { "stickers": "UUU...", "method": "cfop" }
 ```
 
-Returns one stage per CFOP stage implemented today: `cross`, then `f2l`.
+Returns one stage per CFOP stage: `cross`, `f2l`, `oll`, then `pll`.
 
 ```json
 {
@@ -67,16 +67,28 @@ Returns one stage per CFOP stage implemented today: `cross`, then `f2l`.
       "moves": ["U", "R", "U'", "R'"],
       "frames": ["UUU...", "UUU...", "UUU...", "UUU..."],
       "final_stickers": "UUU..."
+    },
+    {
+      "name": "oll",
+      "moves": ["F", "R", "U", "R'", "U'", "F'"],
+      "frames": ["UUU...", "UUU...", "UUU...", "UUU...", "UUU...", "UUU..."],
+      "final_stickers": "UUU..."
+    },
+    {
+      "name": "pll",
+      "moves": ["R", "U", "R'"],
+      "frames": ["UUU...", "UUU...", "UUU..."],
+      "final_stickers": "UUUUUUUUURRRRRRRRRFFFFFFFFFDDDDDDDDDLLLLLLLLLBBBBBBBBB"
     }
   ],
-  "final_stickers": "UUU...",
-  "solved": false
+  "final_stickers": "UUUUUUUUURRRRRRRRRFFFFFFFFFDDDDDDDDDLLLLLLLLLBBBBBBBBB",
+  "solved": true
 }
 ```
 
-`frames[i]` is the state after `moves[i]`. Each F2L algorithm preserves the cross and previously
-solved slots. `solved` is true only when the entire cube is solved; OLL and PLL stages will be
-appended to `stages` without changing the response shape.
+`frames[i]` is the state after `moves[i]`. Each stage preserves the work of earlier stages: F2L
+preserves the cross, OLL preserves the cross and F2L, and PLL finishes the cube (including AUF).
+`solved` is therefore true for every legal cube after a successful solve.
 
 ### `GET /scramble?length=20`
 

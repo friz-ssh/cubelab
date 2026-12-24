@@ -3,13 +3,13 @@
 [![CI](https://github.com/friz-ssh/cubelab/actions/workflows/ci.yml/badge.svg)](https://github.com/friz-ssh/cubelab/actions/workflows/ci.yml)
 
 Rubik's Cube engine and interactive workbench. The engine is pure Python: the FastAPI service solves
-the cross and F2L and returns per-move frames, and the Next.js workbench lets you edit a cube state,
-scramble it, solve it, and watch the solution play back in 3D. A camera scanner for sticker colors
-is planned after OLL/PLL.
+the full CFOP pipeline (cross, F2L, OLL, PLL) and returns per-move frames, and the Next.js
+workbench lets you edit a cube state, scramble it, solve it, and watch the solution play back in
+3D. A camera scanner for sticker colors is planned later.
 
-> Status: early development. The cube engine (cross + F2L), validation, the FastAPI endpoints, and
-> the web workbench are working and tested; OLL/PLL, shareable state links, and camera capture are
-> next.
+> Status: early development. The cube engine (full CFOP with OLL/PLL case recognition), validation,
+> the FastAPI endpoints, and the web workbench are working and tested; Roux, shareable state links,
+> and camera capture are next.
 
 ## Repository layout
 
@@ -90,10 +90,10 @@ Everything above must pass before a change is merged; CI runs the Python and web
 | --------------------------------------- | ------------------------- |
 | Full 3x3 state validation               | Done                      |
 | Optimal D-layer cross (face turns)      | Done                      |
-| CFOP: F2L (41 cases + solved, per slot) | Done                      |
-| CFOP: OLL and PLL with case lookup      | Next                      |
-| Roux (after CFOP)                       | Planned                   |
-| Web workbench (editor, scramble, 3D)    | Done (Cross + F2L stages) |
+| CFOP: Official F2L (41 cases + solved, per slot) | Done              |
+| CFOP: OLL and PLL with case recognition | Done                      |
+| Roux (after CFOP)                       | Next                      |
+| Web workbench (editor, scramble, 3D)    | Done (full CFOP stages)   |
 | Shareable cube-state links              | Planned                   |
 | Camera color detection                  | Planned                   |
 
@@ -109,6 +109,11 @@ a second method.
 - The F2L solver recognizes the 41 cases plus the solved state in each slot, uses a per-slot
   algorithm database, and extracts pieces from other slots with safe macros. Every algorithm
   preserves the cross and all other F2L slots.
+- The OLL solver recognizes the 57 orientation cases plus solved under U rotation and orients the
+  last layer using algorithms generated from safe macros that preserve the cross and F2L.
+- The PLL solver recognizes the 21 permutation cases plus solved ignoring AUF and finishes the cube,
+  including the final AUF turn. Case labels for OLL/PLL are CubeLab identifiers, not standard
+  numbering.
 - `validate` detects wrong color counts, twisted corners, flipped edges, mirrored pieces, duplicate
   pieces, and parity errors.
 - The web workbench keeps all cube logic in Python: it calls the API for scrambling, validation,

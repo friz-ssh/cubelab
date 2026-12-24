@@ -94,7 +94,7 @@ def test_solve_solved_cube_needs_no_moves() -> None:
     assert response.status_code == 200
     body = response.json()
     assert body["method"] == "cfop"
-    assert [stage["name"] for stage in body["stages"]] == ["cross", "f2l"]
+    assert [stage["name"] for stage in body["stages"]] == ["cross", "f2l", "oll", "pll"]
     for stage in body["stages"]:
         assert stage["moves"] == []
         assert stage["frames"] == []
@@ -122,21 +122,35 @@ def _f2l_slot_solved(cube: Cube, face_a: str, face_b: str) -> bool:
     return all(cube.stickers[INDEX[(edge_pos, NORMAL[face])]] == face for face in (face_a, face_b))
 
 
-def test_solve_returns_f2l_stage_with_frames() -> None:
+def _oll_solved(cube: Cube) -> bool:
+    return all(cube.stickers[i] == "U" for i in range(9))
+
+
+def test_solve_returns_full_cfop_stages_with_frames() -> None:
     scrambled = Cube().apply("R U F' D2 L R2 B")
     response = _client().post("/solve", json={"stickers": scrambled.stickers})
     assert response.status_code == 200
     body = response.json()
-    assert [stage["name"] for stage in body["stages"]] == ["cross", "f2l"]
+    names = [stage["name"] for stage in body["stages"]]
+    assert names == ["cross", "f2l", "oll", "pll"]
     for stage in body["stages"]:
         assert len(stage["frames"]) == len(stage["moves"])
         if stage["frames"]:
             assert stage["frames"][-1] == stage["final_stickers"]
     assert body["final_stickers"] == body["stages"][-1]["final_stickers"]
-    final = Cube.from_string(body["final_stickers"])
-    assert _cross_solved(final)
+    assert body["final_stickers"] == SOLVED
+    assert body["solved"] is True
+
+    by_name = {stage["name"]: stage for stage in body["stages"]}
+    after_cross = Cube.from_string(by_name["cross"]["final_stickers"])
+    assert _cross_solved(after_cross)
+    after_f2l = Cube.from_string(by_name["f2l"]["final_stickers"])
     for face_a, face_b in (("F", "R"), ("F", "L"), ("B", "R"), ("B", "L")):
-        assert _f2l_slot_solved(final, face_a, face_b)
+        assert _f2l_slot_solved(after_f2l, face_a, face_b)
+    after_oll = Cube.from_string(by_name["oll"]["final_stickers"])
+    assert _oll_solved(after_oll)
+    after_pll = Cube.from_string(by_name["pll"]["final_stickers"])
+    assert after_pll.is_solved()
 
 
 def test_solve_returns_cross_solution_with_frames() -> None:
