@@ -15,8 +15,10 @@ truth for cube state, move tables, validation, and solvers. `apps/api` is the Fa
   - `moves.py` — move definitions, permutation tables, notation parser
   - `cube.py` — immutable `Cube`
   - `validation.py` — reachability checks (`InvalidCubeError`)
+  - `scramble.py` — random face-turn scramble generator
   - `cross.py` — optimal D-cross solver
   - `f2l.py` — F2L case recognition and solver
+  - `_last_layer.py` — shared U-layer geometry and last-layer checks
   - `oll.py`, `pll.py` — last-layer orientation/permutation cases and solvers
   - `render.py` — terminal net renderer
 - `apps/api/src/api/` — FastAPI app (`app.py`, entrypoint `api.__main__:main`)
