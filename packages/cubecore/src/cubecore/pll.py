@@ -37,6 +37,7 @@ _Y_FACE: tuple[dict[str, str], ...] = (
 
 # Verified PLL macros: each preserves orientation, the cross, and F2L.
 # H and Z use the M slice, so they are not y-rotated in the generator set.
+# Rotating U by y gives U again, so its single generator is enough.
 _BASE_GENERATORS: tuple[tuple[str, str], ...] = (
     ("U", "U"),
     ("T", "R U R' U' R' F R2 U' R' U' R U R' F'"),
@@ -53,8 +54,6 @@ _BASE_GENERATORS: tuple[tuple[str, str], ...] = (
     ("Rb", "R' U2 R U2 R' F R U R' U' R' F' R2 U'"),
     ("Ra", "R U' R' U' R U R D R' U' R D' R' U2 R'"),
 )
-# H and Z use the M slice, so they are not y-rotated in the generator set.
-# Rotating U by y gives U again, so its single generator is enough.
 _UNROTATED_GENERATORS = frozenset({"U", "H", "Z"})
 
 

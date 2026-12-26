@@ -43,9 +43,10 @@ print(net(current.stickers))
 | `moves.py`      | Move definitions, permutation tables, notation parsing      |
 | `cube.py`       | Immutable `Cube` state and move application                 |
 | `validation.py` | Reachability checks for arbitrary sticker strings           |
+| `scramble.py`   | Random face-turn scramble generator                         |
 | `cross.py`      | Optimal D-cross solver (BFS distance table, face turns)     |
 | `f2l.py`        | F2L case recognition, algorithms, pair/all-slot solvers     |
-| `_last_layer.py`| Shared U-layer geometry and last-layer preconditions        |
+| `_last_layer.py` | Shared U-layer geometry and last-layer preconditions       |
 | `oll.py`        | OLL orientation cases, generated algorithms, solver         |
 | `pll.py`        | PLL permutation cases, generated algorithms, solver         |
 | `render.py`     | Terminal net renderer                                       |

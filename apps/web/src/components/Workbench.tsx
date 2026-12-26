@@ -285,7 +285,7 @@ export function Workbench() {
       </div>
 
       <footer className={styles.footer}>
-        All cube logic (moves, validation, cross, F2L) runs in{" "}
+        All cube logic (moves, validation, full CFOP solver) runs in{" "}
         <code>packages/cubecore</code> via <code>apps/api</code>.
       </footer>
     </main>

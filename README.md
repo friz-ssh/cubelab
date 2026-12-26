@@ -86,16 +86,16 @@ Everything above must pass before a change is merged; CI runs the Python and web
 
 ## Solver roadmap
 
-| Capability                              | Status                    |
-| --------------------------------------- | ------------------------- |
-| Full 3x3 state validation               | Done                      |
-| Optimal D-layer cross (face turns)      | Done                      |
-| CFOP: Official F2L (41 cases + solved, per slot) | Done              |
-| CFOP: OLL and PLL with case recognition | Done                      |
-| Roux (after CFOP)                       | Next                      |
-| Web workbench (editor, scramble, 3D)    | Done (full CFOP stages)   |
-| Shareable cube-state links              | Planned                   |
-| Camera color detection                  | Planned                   |
+| Capability                                       | Status                  |
+| ------------------------------------------------ | ----------------------- |
+| Full 3x3 state validation                        | Done                    |
+| Optimal D-layer cross (face turns)               | Done                    |
+| CFOP: Official F2L (41 cases + solved, per slot) | Done                    |
+| CFOP: OLL and PLL with case recognition          | Done                    |
+| Roux (after CFOP)                                | Next                    |
+| Web workbench (editor, scramble, 3D)             | Done (full CFOP stages) |
+| Shareable cube-state links                       | Planned                 |
+| Camera color detection                           | Planned                 |
 
 CFOP comes first because it matches how the author actually solves the cube. Roux follows later as
 a second method.

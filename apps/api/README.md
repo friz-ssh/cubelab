@@ -24,7 +24,7 @@ call the API during development.
 | GET    | `/health`   | Liveness and version                             |
 | POST   | `/validate` | Check that 54 stickers form a legal cube state   |
 | POST   | `/apply`    | Apply an algorithm and return per-move frames    |
-| POST   | `/solve`    | Solve all CFOP stages and return per-move frames   |
+| POST   | `/solve`    | Solve all CFOP stages and return per-move frames |
 | GET    | `/scramble` | Generate a random scramble and its cube state    |
 
 ### `POST /validate`
